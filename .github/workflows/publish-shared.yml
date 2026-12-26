@@ -1,0 +1,35 @@
+name: Publish @demonacoapp/shared
+
+# Publishes the shared package to GitHub Packages when you push a tag like
+# shared-v1.0.0. Bump "version" in shared/package.json to match the tag first.
+on:
+  push:
+    tags: ['shared-v*']
+
+permissions:
+  contents: read
+  packages: write # to publish to GitHub Packages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shared
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: shared/pnpm-lock.yaml
+          registry-url: https://npm.pkg.github.com
+          scope: '@demonacoapp'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm publish --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
