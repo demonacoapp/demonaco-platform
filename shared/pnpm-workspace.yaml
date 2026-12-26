@@ -1,0 +1,4 @@
+# pnpm 10+ reads build-script approvals here, not from package.json's "pnpm" field.
+# tsup needs esbuild's build script to run during install.
+allowBuilds:
+  esbuild: true
